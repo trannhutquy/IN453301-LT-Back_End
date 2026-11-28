@@ -1,0 +1,5 @@
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Host=localhost;Port=5433;Database=eduhub;Username=postgres;Password=your_local_password"
+  }
+}

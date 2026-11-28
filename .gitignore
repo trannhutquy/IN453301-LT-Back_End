@@ -1,0 +1,8 @@
+# Build artifacts
+src/bin/
+src/obj/
+
+# Local secrets / sensitive config (never commit real passwords)
+src/appsettings.Development.json
+.env
+*.user
