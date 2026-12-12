@@ -13,8 +13,9 @@ Mỗi bài tập nằm trên một nhánh riêng để cây thư mục gọn và
 | Bài | Nội dung | Nhánh | Trạng thái |
 |---|---|---|---|
 | BT02 | EduHub mini — PostgreSQL & REST API | [`bt02`](https://github.com/trannhutquy/IN453301-LT-Back_End/tree/bt02) | Hoàn thành |
+| BT03 | Web API nền tảng — ASP.NET Core, EF Core & PostgreSQL | [`bt03`](https://github.com/trannhutquy/IN453301-LT-Back_End/tree/bt03) | Hoàn thành |
 
-Các bài tiếp theo (`bt03`, `bt04`, ...) sẽ được thêm vào bảng khi hoàn thành.
+Các bài tiếp theo (`bt04`, `bt05`, ...) sẽ được thêm vào bảng khi hoàn thành.
 
 ## Cách xem bài
 
@@ -24,6 +25,9 @@ cd IN453301-LT-Back_End
 
 # Xem bài BT02
 git switch bt02
+
+# Xem bài BT03
+git switch bt03
 ```
 
 Hoặc bấm trực tiếp vào tên nhánh trong bảng trên.
