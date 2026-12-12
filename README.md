@@ -1,6 +1,6 @@
-# EduHub.Api - Ch03A (BT03A)
+# EduHub.Api - Ch03
 
-Bài tập chương 3 phần A môn **IN4533 — Lập trình Back End**: Web API bằng **ASP.NET Core (Controller-based) trên .NET 10**, **EF Core 10 + PostgreSQL**.
+Bài tập chương 3 môn **IN4533 — Lập trình Back End**: Web API bằng **ASP.NET Core (Controller-based) trên .NET 10**, **EF Core 10 + PostgreSQL**.
 
 - **Sinh viên:** Trần Nhựt Quy
 - **MSSV:** 0024416959
