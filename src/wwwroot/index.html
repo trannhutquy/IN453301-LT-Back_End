@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EduHub mini — Demo API & PostgreSQL</title>
+  <style>
+    :root {
+      --navy: #001D45;
+      --navy-2: #0b3168;
+      --accent: #0f766e;
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --border: #dce3ef;
+      --text: #162032;
+      --muted: #5a677d;
+      --ok-bg: #dcfce7;
+      --ok-fg: #166534;
+      --warn-bg: #fef3c7;
+      --warn-fg: #92400e;
+      --err-bg: #fee2e2;
+      --err-fg: #991b1b;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--navy-2));
+      color: #fff;
+      padding: 16px 24px;
+      box-shadow: 0 2px 10px rgba(0, 29, 69, 0.16);
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+    }
+
+    .dot.err { background: #f87171; }
+
+    main {
+      max-width: 1320px;
+      margin: 20px auto;
+      padding: 0 20px 32px;
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .card-sub {
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .course-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 10px;
+    }
+
+    .course-item {
+      text-align: left;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    .course-item:hover {
+      border-color: #7da2d9;
+      background: #f9fbff;
+    }
+
+    .course-item.active {
+      border-color: var(--navy);
+      background: #eef4ff;
+      box-shadow: 0 0 0 2px rgba(0, 29, 69, 0.1);
+    }
+
+    .course-id {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .course-name {
+      margin: 4px 0 8px;
+      font-weight: 650;
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+
+    .course-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+      min-width: 170px;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    select, input[type="number"] {
+      height: 38px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      padding: 8px 13px;
+      cursor: pointer;
+      transition: opacity 0.15s, background 0.15s;
+    }
+
+    button:hover { opacity: 0.92; }
+
+    .btn-primary {
+      background: var(--navy);
+      color: #fff;
+      height: 38px;
+    }
+
+    .btn-ghost {
+      background: #f1f5f9;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-light {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-ok {
+      background: var(--ok-bg);
+      color: var(--ok-fg);
+      border-color: #bbf7d0;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+
+    .btn-err {
+      background: var(--err-bg);
+      color: var(--err-fg);
+      border-color: #fecaca;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    th {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      font-family: var(--mono);
+    }
+
+    .badge-confirmed { background: var(--ok-bg); color: var(--ok-fg); }
+    .badge-pending { background: var(--warn-bg); color: var(--warn-fg); }
+    .badge-cancelled { background: var(--err-bg); color: var(--err-fg); }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .inspector {
+      position: sticky;
+      top: 16px;
+    }
+
+    .demo-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .http-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      margin-bottom: 10px;
+    }
+
+    .status-chip {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+
+    .s-2xx { background: #14532d; color: #86efac; }
+    .s-4xx { background: #7f1d1d; color: #fca5a5; }
+
+    pre {
+      margin: 0;
+      padding: 12px;
+      border-radius: 9px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: var(--mono);
+      font-size: 0.79rem;
+      overflow-x: auto;
+      max-height: 360px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .label-mini {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 10px 0 4px;
+      text-transform: uppercase;
+    }
+
+    .history {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 9px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #f8fafc;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .history-item:hover { background: #eef4ff; }
+
+    .empty {
+      text-align: center;
+      padding: 22px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">IN4533 · BT02</div>
+        <div>
+          <h1>EduHub mini — Quản lý đăng ký khoá học</h1>
+          <p>PostgreSQL 16 (Docker :5433) + ASP.NET Core Minimal API (:5000)</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="connPill" class="pill"><span id="connDot" class="dot"></span><span id="connText">Đang kết nối...</span></span>
+        <button class="btn-light" type="button" onclick="refreshAll()">Làm mới dữ liệu</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="stack">
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">1. Chọn khoá học</h2>
+            <div class="card-sub">Nhấp vào một khoá học để xem danh sách phiếu đăng ký</div>
+          </div>
+        </div>
+        <div id="courseGrid" class="course-grid"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">2. Tạo phiếu đăng ký mới (POST)</h2>
+            <div class="card-sub">Chọn thành viên từ CSDL hoặc nhập ID tuỳ ý để kiểm thử lỗi 404 / 409</div>
+          </div>
+        </div>
+        <form class="form-row" onsubmit="handleCreateRegistration(event)">
+          <div class="field">
+            <label for="memberSelect">Thành viên có sẵn</label>
+            <select id="memberSelect" onchange="syncMemberIdInput()"></select>
+          </div>
+          <div class="field" style="max-width: 150px;">
+            <label for="memberIdInput">memberId gửi đi</label>
+            <input id="memberIdInput" type="number" min="0" value="3" required>
+          </div>
+          <button class="btn-primary" type="submit">Đăng ký khoá học</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2 id="regTitle" class="card-title">3. Danh sách phiếu đăng ký</h2>
+            <div id="regSub" class="card-sub">Đang tải...</div>
+          </div>
+          <button class="btn-ghost" type="button" onclick="loadRegistrations(selectedCourseId)">Tải lại GET</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Thành viên</th>
+                <th>Email</th>
+                <th>Trạng thái</th>
+                <th>Thao tác (PATCH)</th>
+              </tr>
+            </thead>
+            <tbody id="regBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <aside class="card inspector">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">API Inspector (Thuyết trình)</h2>
+          <div class="card-sub">Xem Request / Response JSON &amp; Problem Details (RFC 9457)</div>
+        </div>
+      </div>
+
+      <div class="demo-btns">
+        <button class="btn-ghost" type="button" onclick="loadRegistrations(selectedCourseId)">GET khoá đang chọn (200)</button>
+        <button class="btn-ghost" type="button" onclick="testCourseNotFound()">GET khoá #999 (404)</button>
+        <button class="btn-ghost" type="button" onclick="testDuplicateRegistration()">POST trùng đăng ký (409)</button>
+      </div>
+
+      <div class="http-bar">
+        <span id="inspMethodUrl">GET /api/v1/courses/2/registrations</span>
+        <span id="inspStatus" class="status-chip s-2xx">200</span>
+      </div>
+
+      <div id="inspContentType" class="card-sub" style="font-family: var(--mono); font-size: 0.76rem; margin-bottom: 6px;"></div>
+
+      <div id="reqWrap" style="display: none;">
+        <div class="label-mini">Request Body</div>
+        <pre id="inspReq"></pre>
+      </div>
+
+      <div class="label-mini">Response JSON</div>
+      <pre id="inspRes">{}</pre>
+
+      <div class="label-mini">Lịch sử gọi API gần đây</div>
+      <div id="historyList" class="history"></div>
+    </aside>
+  </main>
+
+  <script>
+    let courses = [];
+    let members = [];
+    let currentRegistrations = [];
+    let selectedCourseId = 2;
+    const historyItems = [];
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function callApi(method, url, body = null, recordInspector = true) {
+      const options = { method, headers: {} };
+      if (body !== null) {
+        options.headers["Content-Type"] = "application/json";
+        options.body = JSON.stringify(body);
+      }
+
+      const res = await fetch(url, options);
+      const contentType = res.headers.get("content-type") || "";
+      const rawText = await res.text();
+      let parsed = rawText;
+      try {
+        parsed = rawText ? JSON.parse(rawText) : null;
+      } catch {
+        // giữ nguyên text nếu không phải JSON
+      }
+
+      if (recordInspector) {
+        renderInspector({
+          method,
+          url,
+          status: res.status,
+          statusText: res.statusText,
+          contentType,
+          reqBody: body,
+          resBody: parsed
+        });
+      }
+
+      return { ok: res.ok, status: res.status, data: parsed };
+    }
+
+    function renderInspector(entry) {
+      document.getElementById("inspMethodUrl").textContent = `${entry.method} ${entry.url}`;
+      const statusEl = document.getElementById("inspStatus");
+      statusEl.textContent = `${entry.status} ${entry.statusText || ""}`.trim();
+      statusEl.className = `status-chip ${entry.status >= 400 ? "s-4xx" : "s-2xx"}`;
+      document.getElementById("inspContentType").textContent =
+        entry.contentType ? `Content-Type: ${entry.contentType}` : "";
+
+      const reqWrap = document.getElementById("reqWrap");
+      if (entry.reqBody !== null) {
+        reqWrap.style.display = "block";
+        document.getElementById("inspReq").textContent = JSON.stringify(entry.reqBody, null, 2);
+      } else {
+        reqWrap.style.display = "none";
+      }
+
+      document.getElementById("inspRes").textContent =
+        typeof entry.resBody === "string"
+          ? entry.resBody
+          : JSON.stringify(entry.resBody, null, 2);
+
+      historyItems.unshift(entry);
+      if (historyItems.length > 10) historyItems.pop();
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const el = document.getElementById("historyList");
+      el.innerHTML = historyItems.map((item, idx) => `
+        <div class="history-item" onclick="showHistory(${idx})">
+          <span>${escapeHtml(item.method)} ${escapeHtml(item.url)}</span>
+          <span class="status-chip ${item.status >= 400 ? "s-4xx" : "s-2xx"}">${item.status}</span>
+        </div>
+      `).join("");
+    }
+
+    function showHistory(idx) {
+      const item = historyItems[idx];
+      if (!item) return;
+      document.getElementById("inspMethodUrl").textContent = `${item.method} ${item.url}`;
+      const statusEl = document.getElementById("inspStatus");
+      statusEl.textContent = `${item.status} ${item.statusText || ""}`.trim();
+      statusEl.className = `status-chip ${item.status >= 400 ? "s-4xx" : "s-2xx"}`;
+      document.getElementById("inspContentType").textContent =
+        item.contentType ? `Content-Type: ${item.contentType}` : "";
+      const reqWrap = document.getElementById("reqWrap");
+      if (item.reqBody !== null) {
+        reqWrap.style.display = "block";
+        document.getElementById("inspReq").textContent = JSON.stringify(item.reqBody, null, 2);
+      } else {
+        reqWrap.style.display = "none";
+      }
+      document.getElementById("inspRes").textContent =
+        typeof item.resBody === "string" ? item.resBody : JSON.stringify(item.resBody, null, 2);
+    }
+
+    async function loadCourses() {
+      const res = await callApi("GET", "/api/v1/courses", null, false);
+      if (!res.ok) return;
+      courses = res.data;
+      if (!courses.some(c => c.id === selectedCourseId) && courses.length > 0) {
+        selectedCourseId = courses[0].id;
+      }
+      renderCourses();
+    }
+
+    async function loadMembers() {
+      const res = await callApi("GET", "/api/v1/members", null, false);
+      if (!res.ok) return;
+      members = res.data;
+      const sel = document.getElementById("memberSelect");
+      const prev = sel.value;
+      sel.innerHTML = members.map(m =>
+        `<option value="${m.id}">#${m.id} — ${escapeHtml(m.fullName)} (${m.registrationCount} phiếu)</option>`
+      ).join("");
+      if (prev && members.some(m => String(m.id) === prev)) {
+        sel.value = prev;
+      } else if (members.some(m => m.id === 5)) {
+        sel.value = "5";
+      }
+      syncMemberIdInput();
+    }
+
+    function syncMemberIdInput() {
+      const sel = document.getElementById("memberSelect");
+      if (sel.value) {
+        document.getElementById("memberIdInput").value = sel.value;
+      }
+    }
+
+    function renderCourses() {
+      const grid = document.getElementById("courseGrid");
+      grid.innerHTML = courses.map(c => `
+        <button type="button"
+          class="course-item ${c.id === selectedCourseId ? "active" : ""}"
+          onclick="selectCourse(${c.id})">
+          <div class="course-id">Khoá #${c.id}</div>
+          <div class="course-name">${escapeHtml(c.title)}</div>
+          <div class="course-meta">
+            <span>Chỉ tiêu: <strong>${c.capacity}</strong></span>
+            <span>Hoạt động: <strong>${c.activeCount}</strong></span>
+            <span>Xác nhận: <strong>${c.confirmedCount}</strong></span>
+          </div>
+        </button>
+      `).join("");
+    }
+
+    async function selectCourse(courseId) {
+      selectedCourseId = courseId;
+      renderCourses();
+      await loadRegistrations(courseId);
+    }
+
+    async function loadRegistrations(courseId) {
+      const course = courses.find(c => c.id === courseId);
+      document.getElementById("regTitle").textContent =
+        course ? `3. Phiếu đăng ký — Khoá #${course.id}: ${course.title}` : `3. Phiếu đăng ký — Khoá #${courseId}`;
+
+      const res = await callApi("GET", `/api/v1/courses/${courseId}/registrations`, null, true);
+      const bodyEl = document.getElementById("regBody");
+
+      if (!res.ok) {
+        currentRegistrations = [];
+        document.getElementById("regSub").textContent = `Lỗi ${res.status} — Xem chi tiết ở API Inspector bên phải`;
+        bodyEl.innerHTML = `<tr><td colspan="5" class="empty">Không tải được dữ liệu (HTTP ${res.status}).</td></tr>`;
+        return;
+      }
+
+      currentRegistrations = res.data;
+      document.getElementById("regSub").textContent =
+        `Tổng cộng ${currentRegistrations.length} phiếu đăng ký`;
+
+      if (currentRegistrations.length === 0) {
+        bodyEl.innerHTML = `<tr><td colspan="5" class="empty">Khoá học này chưa có phiếu đăng ký nào.</td></tr>`;
+        return;
+      }
+
+      bodyEl.innerHTML = currentRegistrations.map(r => `
+        <tr>
+          <td><code>#${r.id}</code></td>
+          <td><strong>${escapeHtml(r.memberName)}</strong> <span style="color:var(--muted);font-size:0.8rem;">(#${r.memberId})</span></td>
+          <td>${escapeHtml(r.memberEmail)}</td>
+          <td><span class="badge badge-${escapeHtml(r.status)}">${escapeHtml(r.status)}</span></td>
+          <td>
+            <div class="actions">
+              <button type="button" class="btn-ok" onclick="updateStatus(${r.id}, 'confirmed')">Xác nhận</button>
+              <button type="button" class="btn-err" onclick="updateStatus(${r.id}, 'cancelled')">Huỷ phiếu</button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function handleCreateRegistration(event) {
+      event.preventDefault();
+      const memberId = Number(document.getElementById("memberIdInput").value);
+      const res = await callApi(
+        "POST",
+        `/api/v1/courses/${selectedCourseId}/registrations`,
+        { memberId },
+        true
+      );
+      if (res.ok) {
+        await Promise.all([loadCourses(), loadMembers()]);
+        await loadRegistrationsWithoutOverwritingInspector(selectedCourseId);
+      }
+    }
+
+    async function updateStatus(registrationId, status) {
+      const res = await callApi(
+        "PATCH",
+        `/api/v1/courses/${selectedCourseId}/registrations/${registrationId}`,
+        { status },
+        true
+      );
+      if (res.ok) {
+        await loadCourses();
+        await loadRegistrationsWithoutOverwritingInspector(selectedCourseId);
+      }
+    }
+
+    async function loadRegistrationsWithoutOverwritingInspector(courseId) {
+      const res = await callApi("GET", `/api/v1/courses/${courseId}/registrations`, null, false);
+      if (!res.ok) return;
+      currentRegistrations = res.data;
+      document.getElementById("regSub").textContent = `Tổng cộng ${currentRegistrations.length} phiếu đăng ký`;
+      const bodyEl = document.getElementById("regBody");
+      if (currentRegistrations.length === 0) {
+        bodyEl.innerHTML = `<tr><td colspan="5" class="empty">Khoá học này chưa có phiếu đăng ký nào.</td></tr>`;
+        return;
+      }
+      bodyEl.innerHTML = currentRegistrations.map(r => `
+        <tr>
+          <td><code>#${r.id}</code></td>
+          <td><strong>${escapeHtml(r.memberName)}</strong> <span style="color:var(--muted);font-size:0.8rem;">(#${r.memberId})</span></td>
+          <td>${escapeHtml(r.memberEmail)}</td>
+          <td><span class="badge badge-${escapeHtml(r.status)}">${escapeHtml(r.status)}</span></td>
+          <td>
+            <div class="actions">
+              <button type="button" class="btn-ok" onclick="updateStatus(${r.id}, 'confirmed')">Xác nhận</button>
+              <button type="button" class="btn-err" onclick="updateStatus(${r.id}, 'cancelled')">Huỷ phiếu</button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function testCourseNotFound() {
+      await callApi("GET", "/api/v1/courses/999/registrations", null, true);
+    }
+
+    async function testDuplicateRegistration() {
+      const existing = currentRegistrations[0];
+      const memberId = existing ? existing.memberId : 1;
+      await callApi(
+        "POST",
+        `/api/v1/courses/${selectedCourseId}/registrations`,
+        { memberId },
+        true
+      );
+    }
+
+    async function refreshAll() {
+      try {
+        await Promise.all([loadCourses(), loadMembers()]);
+        await loadRegistrations(selectedCourseId);
+        document.getElementById("connDot").className = "dot";
+        document.getElementById("connText").textContent = "API & PostgreSQL sẵn sàng";
+      } catch {
+        document.getElementById("connDot").className = "dot err";
+        document.getElementById("connText").textContent = "Mất kết nối API";
+      }
+    }
+
+    refreshAll();
+  </script>
+</body>
+</html>

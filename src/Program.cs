@@ -31,7 +31,75 @@ app.UseExceptionHandler(errorApp =>
         await result.ExecuteAsync(context);
     });
 });
+app.UseDefaultFiles();
+app.UseStaticFiles();
 app.UseStatusCodePages();
+
+// GET /api/v1/courses (phục vụ giao diện demo thuyết trình)
+app.MapGet("/api/v1/courses", async (NpgsqlDataSource dataSource) =>
+{
+    await using var conn = await dataSource.OpenConnectionAsync();
+
+    const string sql = """
+        SELECT
+            c.id,
+            c.title,
+            c.capacity,
+            COUNT(r.id) FILTER (WHERE r.status <> 'cancelled')::int AS active_count,
+            COUNT(r.id) FILTER (WHERE r.status = 'confirmed')::int AS confirmed_count
+        FROM courses c
+        LEFT JOIN registrations r ON r.course_id = c.id
+        GROUP BY c.id, c.title, c.capacity
+        ORDER BY c.id ASC;
+        """;
+
+    await using var cmd = new NpgsqlCommand(sql, conn);
+    var items = new List<CourseSummaryDto>();
+    await using var reader = await cmd.ExecuteReaderAsync();
+    while (await reader.ReadAsync())
+    {
+        items.Add(new CourseSummaryDto(
+            reader.GetInt32(0),
+            reader.GetString(1),
+            reader.GetInt32(2),
+            reader.GetInt32(3),
+            reader.GetInt32(4)));
+    }
+
+    return Results.Ok(items);
+});
+
+// GET /api/v1/members (phục vụ giao diện demo thuyết trình)
+app.MapGet("/api/v1/members", async (NpgsqlDataSource dataSource) =>
+{
+    await using var conn = await dataSource.OpenConnectionAsync();
+
+    const string sql = """
+        SELECT
+            m.id,
+            m.full_name,
+            m.email,
+            COUNT(r.id)::int AS registration_count
+        FROM members m
+        LEFT JOIN registrations r ON r.member_id = m.id
+        GROUP BY m.id, m.full_name, m.email
+        ORDER BY m.id ASC;
+        """;
+
+    await using var cmd = new NpgsqlCommand(sql, conn);
+    var items = new List<MemberSummaryDto>();
+    await using var reader = await cmd.ExecuteReaderAsync();
+    while (await reader.ReadAsync())
+    {
+        items.Add(new MemberSummaryDto(
+            reader.GetInt32(0),
+            reader.GetString(1),
+            reader.GetString(2),
+            reader.GetInt32(3)));
+    }
+
+    return Results.Ok(items);
+});
 
 var registrationsGroup = app.MapGroup("/api/v1/courses/{courseId:int}/registrations");
 
@@ -343,6 +411,19 @@ public sealed record CreateRegistrationRequest(int MemberId);
 public sealed record UpdateRegistrationStatusRequest(string? Status);
 
 public sealed record RegistrationDto(int Id, int MemberId, int CourseId, string Status);
+
+public sealed record CourseSummaryDto(
+    int Id,
+    string Title,
+    int Capacity,
+    int ActiveCount,
+    int ConfirmedCount);
+
+public sealed record MemberSummaryDto(
+    int Id,
+    string FullName,
+    string Email,
+    int RegistrationCount);
 
 public sealed record CourseRegistrationItemDto(
     int Id,
