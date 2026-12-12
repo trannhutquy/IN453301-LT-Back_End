@@ -1,0 +1,31 @@
+                 List of relations
+ Schema |         Name          | Type  |  Owner   
+--------+-----------------------+-------+----------
+ public | __EFMigrationsHistory | table | postgres
+ public | courses               | table | postgres
+ public | members               | table | postgres
+ public | registrations         | table | postgres
+(4 rows)
+
+             indexname              |                                                       indexdef                                                        
+------------------------------------+-----------------------------------------------------------------------------------------------------------------------
+ PK___EFMigrationsHistory           | CREATE UNIQUE INDEX "PK___EFMigrationsHistory" ON public."__EFMigrationsHistory" USING btree ("MigrationId")
+ IX_courses_Title                   | CREATE UNIQUE INDEX "IX_courses_Title" ON public.courses USING btree ("Title")
+ PK_courses                         | CREATE UNIQUE INDEX "PK_courses" ON public.courses USING btree ("Id")
+ IX_members_Email                   | CREATE UNIQUE INDEX "IX_members_Email" ON public.members USING btree ("Email")
+ PK_members                         | CREATE UNIQUE INDEX "PK_members" ON public.members USING btree ("Id")
+ IX_registrations_CourseId_MemberId | CREATE UNIQUE INDEX "IX_registrations_CourseId_MemberId" ON public.registrations USING btree ("CourseId", "MemberId")
+ IX_registrations_MemberId          | CREATE INDEX "IX_registrations_MemberId" ON public.registrations USING btree ("MemberId")
+ PK_registrations                   | CREATE UNIQUE INDEX "PK_registrations" ON public.registrations USING btree ("Id")
+(8 rows)
+
+              conname              |                                                               pg_get_constraintdef                                                               
+-----------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------
+ FK_registrations_courses_CourseId | FOREIGN KEY ("CourseId") REFERENCES courses("Id") ON DELETE RESTRICT
+ FK_registrations_members_MemberId | FOREIGN KEY ("MemberId") REFERENCES members("Id") ON DELETE RESTRICT
+ PK_courses                        | PRIMARY KEY ("Id")
+ PK_members                        | PRIMARY KEY ("Id")
+ PK_registrations                  | PRIMARY KEY ("Id")
+ ck_courses_capacity               | CHECK (("Capacity" > 0))
+ ck_registrations_status           | CHECK ((("Status")::text = ANY ((ARRAY['pending'::character varying, 'confirmed'::character varying, 'cancelled'::character varying])::text[])))
+(7 rows)

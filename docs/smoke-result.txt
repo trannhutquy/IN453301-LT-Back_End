@@ -1,0 +1,47 @@
+== ch3a-T1 pipeline
+PASS  ch3a-T1   OpenAPI document (200)
+PASS  ch3a-T1   Scalar UI (200)
+PASS  ch3a-T1   unknown route is problem+json 404 (404)
+== ch3a-T2 DTO validation
+PASS  ch3a-T2   invalid course -> 400 problem+json (400)
+PASS  ch3a-T2   errors name the failing fields (400)
+PASS  ch3a-T2   invalid member -> 400 (400)
+PASS  ch3a-T2   memberId 0 -> 400 (400)
+== ch3a-T4 courses CRUD
+PASS  ch3a-T4   create -> 201 (201)
+PASS  ch3a-T4   get by id -> 200 (200)
+PASS  ch3a-T4   get missing -> 404 (404)
+PASS  ch3a-T4   duplicate title -> 409 (409)
+PASS  ch3a-T4   update -> 200 (200)
+PASS  ch3a-T4   update to an existing title -> 409 (409)
+PASS  ch3a-T4   update missing -> 404 (404)
+PASS  ch3a-T4   delete course with registrations -> 409 (409)
+== ch3a-T5 members and registrations
+PASS  ch3a-T5   create member -> 201 (201)
+PASS  ch3a-T5   duplicate email -> 409 (409)
+PASS  ch3a-T5   get member -> 200 (200)
+PASS  ch3a-T5   get missing member -> 404 (404)
+PASS  ch3a-T5   register -> 201 (201)
+PASS  ch3a-T5   register twice -> 409 (409)
+PASS  ch3a-T5   course full (capacity 1) -> 409 (409)
+PASS  ch3a-T5   register in missing course -> 404 (404)
+PASS  ch3a-T5   register missing member -> 404 (404)
+PASS  ch3a-T5   confirm -> 200 (200)
+PASS  ch3a-T5   cancel -> 200 (200)
+PASS  ch3a-T5   confirm a cancelled one -> 409 (409)
+PASS  ch3a-T5   missing status -> 400 (400)
+PASS  ch3a-T5   patch missing -> 404 (404)
+== ch3a-T6 LINQ queries and OpenAPI
+PASS  ch3a-T6   OpenAPI lists the registrations endpoints (200)
+PASS  ch3a-T6   page=0 -> 400 (400)
+PASS  ch3a-T6   size=101 -> 400 (400)
+PASS  ch3a-T6   list registrations -> 200 (200)
+PASS  ch3a-T6   filter registrations by status (200)
+PASS  ch3a-T6   list of missing course -> 404 (404)
+PASS  ch3a-T6   search is case-insensitive and paged (200)
+PASS  ch3a-T6   registeredCount counts active registrations (seed: 3) (200)
+PASS  ch3a-T6   cancelled registration is not counted (seed: 1) (200)
+== delete rules
+PASS  ch3a-T4   delete course whose only registration is cancelled -> 409 (rows are kept) (409)
+
+Result: 39 passed, 0 failed

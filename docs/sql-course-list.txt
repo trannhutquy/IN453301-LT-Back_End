@@ -1,0 +1,10 @@
+GET /api/courses?search=Web — log SQL thực tế (một câu SELECT duy nhất; số đăng ký là truy vấn con tương quan, không phải N+1):
+
+      SELECT c."Id", c."Title", c."Capacity", c."Fee", (
+          SELECT count(*)::int
+          FROM registrations AS r
+          WHERE c."Id" = r."CourseId" AND r."Status" <> 'cancelled')
+      FROM courses AS c
+      WHERE c."Title" ILIKE @pattern ESCAPE ''
+      ORDER BY c."Title"
+      LIMIT @p3 OFFSET @p
