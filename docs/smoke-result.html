@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset='utf-8'><style>
+body{margin:0;background:#0f172a;color:#e2e8f0;font:14px/1.5 Consolas,'Cascadia Mono',monospace}
+.wrap{padding:28px 32px 36px;max-width:1180px}
+h1{margin:0 0 6px;font:700 24px/1.2 'Segoe UI',Arial,sans-serif;color:#f8fafc}
+.meta{margin:0 0 14px;color:#94a3b8;font:14px 'Segoe UI',Arial,sans-serif}
+.badge{display:inline-block;background:#166534;color:#dcfce7;padding:6px 14px;border-radius:999px;font:700 14px 'Segoe UI',Arial,sans-serif;margin-bottom:16px}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;background:#020617;border:1px solid #334155;border-radius:10px;padding:18px;color:#cbd5e1;font-size:13px;line-height:1.45}
+.pass{color:#4ade80}
+</style></head><body><div class='wrap'>
+<h1>EduHub.Api &mdash; Ch03: Smoke Test</h1>
+<p class='meta'>.NET 10 &bull; ASP.NET Core &bull; EF Core + PostgreSQL &bull; http://localhost:5080 (Development)</p>
+<div class='badge'>Kết quả: 39/39 PASS</div>
+<pre>== ch3a-T1 pipeline
+<span class="pass">PASS  ch3a-T1   OpenAPI document (200)</span>
+<span class="pass">PASS  ch3a-T1   Scalar UI (200)</span>
+<span class="pass">PASS  ch3a-T1   unknown route is problem+json 404 (404)</span>
+== ch3a-T2 DTO validation
+<span class="pass">PASS  ch3a-T2   invalid course -&gt; 400 problem+json (400)</span>
+<span class="pass">PASS  ch3a-T2   errors name the failing fields (400)</span>
+<span class="pass">PASS  ch3a-T2   invalid member -&gt; 400 (400)</span>
+<span class="pass">PASS  ch3a-T2   memberId 0 -&gt; 400 (400)</span>
+== ch3a-T4 courses CRUD
+<span class="pass">PASS  ch3a-T4   create -&gt; 201 (201)</span>
+<span class="pass">PASS  ch3a-T4   get by id -&gt; 200 (200)</span>
+<span class="pass">PASS  ch3a-T4   get missing -&gt; 404 (404)</span>
+<span class="pass">PASS  ch3a-T4   duplicate title -&gt; 409 (409)</span>
+<span class="pass">PASS  ch3a-T4   update -&gt; 200 (200)</span>
+<span class="pass">PASS  ch3a-T4   update to an existing title -&gt; 409 (409)</span>
+<span class="pass">PASS  ch3a-T4   update missing -&gt; 404 (404)</span>
+<span class="pass">PASS  ch3a-T4   delete course with registrations -&gt; 409 (409)</span>
+== ch3a-T5 members and registrations
+<span class="pass">PASS  ch3a-T5   create member -&gt; 201 (201)</span>
+<span class="pass">PASS  ch3a-T5   duplicate email -&gt; 409 (409)</span>
+<span class="pass">PASS  ch3a-T5   get member -&gt; 200 (200)</span>
+<span class="pass">PASS  ch3a-T5   get missing member -&gt; 404 (404)</span>
+<span class="pass">PASS  ch3a-T5   register -&gt; 201 (201)</span>
+<span class="pass">PASS  ch3a-T5   register twice -&gt; 409 (409)</span>
+<span class="pass">PASS  ch3a-T5   course full (capacity 1) -&gt; 409 (409)</span>
+<span class="pass">PASS  ch3a-T5   register in missing course -&gt; 404 (404)</span>
+<span class="pass">PASS  ch3a-T5   register missing member -&gt; 404 (404)</span>
+<span class="pass">PASS  ch3a-T5   confirm -&gt; 200 (200)</span>
+<span class="pass">PASS  ch3a-T5   cancel -&gt; 200 (200)</span>
+<span class="pass">PASS  ch3a-T5   confirm a cancelled one -&gt; 409 (409)</span>
+<span class="pass">PASS  ch3a-T5   missing status -&gt; 400 (400)</span>
+<span class="pass">PASS  ch3a-T5   patch missing -&gt; 404 (404)</span>
+== ch3a-T6 LINQ queries and OpenAPI
+<span class="pass">PASS  ch3a-T6   OpenAPI lists the registrations endpoints (200)</span>
+<span class="pass">PASS  ch3a-T6   page=0 -&gt; 400 (400)</span>
+<span class="pass">PASS  ch3a-T6   size=101 -&gt; 400 (400)</span>
+<span class="pass">PASS  ch3a-T6   list registrations -&gt; 200 (200)</span>
+<span class="pass">PASS  ch3a-T6   filter registrations by status (200)</span>
+<span class="pass">PASS  ch3a-T6   list of missing course -&gt; 404 (404)</span>
+<span class="pass">PASS  ch3a-T6   search is case-insensitive and paged (200)</span>
+<span class="pass">PASS  ch3a-T6   registeredCount counts active registrations (seed: 3) (200)</span>
+<span class="pass">PASS  ch3a-T6   cancelled registration is not counted (seed: 1) (200)</span>
+== delete rules
+<span class="pass">PASS  ch3a-T4   delete course whose only registration is cancelled -&gt; 409 (rows are kept) (409)</span>
+
+Result: 39 passed, 0 failed
+</pre>
+</div></body></html>

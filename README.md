@@ -87,6 +87,10 @@ Quy tắc phụ thuộc: `Controllers → Services → Data/Domain`; `Domain` kh
 - Cấu trúc CSDL sau migration (bảng, chỉ mục duy nhất, FK `RESTRICT`, `CHECK`): [`docs/db-schema.txt`](docs/db-schema.txt).
 - `GET /api/courses` chỉ chạy **một** câu SQL (đếm đăng ký bằng truy vấn con): [`docs/sql-course-list.txt`](docs/sql-course-list.txt).
 
+Ảnh chụp kết quả chạy smoke test thành công (39/39 PASS):
+
+![Smoke test 39/39 PASS](docs/images/smoke-result.png)
+
 ![Scalar UI](docs/images/scalar.png)
 
 > Ghi chú khi chạy trên Windows: `curl` trong Git Bash có thể làm hỏng ký tự tiếng Việt khi dùng `-d` (ví dụ tên khoá "Lập trình Web"). Chạy `scripts/smoke.sh` trên Linux/WSL, hoặc dùng `--data-binary @file`. Đây là vấn đề của môi trường, không phải của API.
