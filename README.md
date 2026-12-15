@@ -103,6 +103,10 @@ docs/          kết quả kiểm thử, ảnh minh chứng
   - T5 (17): đăng ký, đăng nhập, `me`, token hết hạn/bị sửa/bị ký sai đều 401.
   - T6 (18): 401/403/200-201-204 theo role/claim, CORS đúng origin.
 
+Ảnh chụp kết quả chạy smoke test thành công (68/68 PASS):
+
+![Smoke test 68/68 PASS](docs/images/smoke-result.png)
+
 > Ghi chú môi trường Windows: `curl` trong Git Bash có thể làm hỏng ký tự UTF-8 khi dùng `-d`. Các request của smoke dùng dữ liệu ASCII nên không gặp lỗi; nếu gọi tay với tiếng Việt, dùng `--data-binary @file` hoặc chạy trên Linux/WSL.
 
 ## Các nhiệm vụ
